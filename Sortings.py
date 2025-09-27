@@ -9,11 +9,12 @@ def timer(sort_func):
         funcName = funcName[:1].upper() + funcName[1:]
         startTime = time.time()
 
-        sort_func(arr)
+        result = sort_func(arr)  # сохранить результат
+        # ...
 
-        fullTime = str(time.time() - startTime)[:6]
-        print(f"{funcName} end in ~{fullTime}s with len(array) = {len(arr)}")
-        return
+        fullTime = time.time() - startTime
+        print(f"{funcName} end in ~{fullTime:.6f}s with len(array) = {len(arr)}")
+        return result
 
     return wrapper
 
@@ -120,20 +121,117 @@ def quick_sort(arr):
         return quick_sort(min_pivot) + [pivot] + quick_sort(max_pivot)
 
 
-def generate_array(arr_type="int", size=100):
+def generate_array(arr_type="int", size=100, sort_type="unsort"):
+    if sort_type == "unsort":
+        if arr_type == "int":
+            arr = list(range(size))
+            for i in range(len(arr)):
+                arr[i] = random.randint(-1000, 1000)
 
-    if arr_type == "int":
-        arr = list(range(size))
-        for i in range(len(arr)):
-            arr[i] = random.randint(-1000, 1000)
+        elif arr_type == "string":
+            arr = [''] * size
+            for i in range(len(arr)):
+                for j in range(random.randint(1, 100)):
+                    arr[i] += chr(random.randint(32, 127))
 
-    elif arr_type == "string":
-        arr = [''] * size
-        for i in range(len(arr)):
-            for j in range(random.randint(1, 100)):
-                arr[i] += chr(random.randint(32, 127))
+    elif sort_type == "firstHalfSort":
+        if arr_type == "int":
+            arr = list(range(size//2))
+            halfArr = list(range(random.randint(0, size // 2 - 2), size // 2))
+
+            for i in range(len(arr)):
+                arr[i] = random.randint(-1000, 1000)
+
+            arr = halfArr + arr
+
+
+        elif arr_type == "string":
+            arr = [''] * (size//2)
+            halfArr = [''] * (size//2)
+
+            for i in range(len(arr)):
+                for j in range(random.randint(1, 100)):
+                    arr[i] += chr(random.randint(32, 127))
+
+            for i in range(len(halfArr)):
+                halfArr[i] = " "
+
+            arr = halfArr + arr
+
+    elif sort_type == "firstHalfSortBack":
+
+        if arr_type == "int":
+            arr = list(range(size // 2))
+            halfArr = list(range(random.randint(0, size//2-2), size//2))
+
+            for i in range(len(arr)):
+                arr[i] = random.randint(-1000, 1000)
+
+            arr = halfArr[::-1] + arr
+
+
+        elif arr_type == "string":
+            arr = [''] * (size // 2)
+            halfArr = [''] * (size // 2)
+
+            for i in range(len(arr)):
+                for j in range(random.randint(1, 100)):
+                    arr[i] += chr(random.randint(32, 127))
+
+            for i in range(len(halfArr)):
+                halfArr[i] = " "
+
+            arr = halfArr[::-1] + arr
+        return
+
+    elif sort_type == "secondHalfSort":
+        if arr_type == "int":
+            arr = list(range(size//2))
+            halfArr = list(range(random.randint(0, size//2-1), size//2))
+            for i in range(len(arr)):
+                arr[i] = random.randint(-1000, 1000)
+
+            arr = arr + halfArr
+
+
+        elif arr_type == "string":
+            arr = [''] * (size//2)
+            halfArr = [''] * (size//2)
+
+            for i in range(len(arr)):
+                for j in range(random.randint(1, 100)):
+                    arr[i] += chr(random.randint(32, 127))
+
+            for i in range(len(halfArr)):
+                halfArr[i] = " "
+
+            arr = arr + halfArr
+    elif sort_type == "secondHalfSortBack":
+        if arr_type == "int":
+            arr = list(range(size // 2))
+            halfArr = list(range(size // 2, random.randint(size // 2 + 1, size)))
+
+            for i in range(len(arr)):
+                arr[i] = random.randint(-1000, 1000)
+
+            arr = arr + halfArr[::-1]
+
+
+        elif arr_type == "string":
+            arr = [''] * (size // 2)
+            halfArr = [''] * (size // 2)
+
+            for i in range(len(arr)):
+                for j in range(random.randint(1, 100)):
+                    arr[i] += chr(random.randint(32, 127))
+
+            for i in range(len(halfArr)):
+                halfArr[i] = ""
+
+            arr = arr + halfArr[::-1]
 
     return arr
+
 @timer
 def bubble(arr):
     return bubble_sort(arr)
@@ -150,10 +248,13 @@ def quick(arr):
 def heap(arr):
     return heap_sort(arr)
 
+@timer
+def merge(arr):
+    return merge_sort(arr)
+
 
 
 def main():
-
         bubble(generate_array("int",100))
         bubble(generate_array("int", 1000))
         bubble(generate_array("int", 10000))
@@ -169,6 +270,10 @@ def main():
         heap(generate_array("int", 100))
         heap(generate_array("int", 1000))
         heap(generate_array("int", 10000))
+        print("\n")
+        merge(generate_array("int", 100))
+        merge(generate_array("int", 1000))
+        merge(generate_array("int", 10000))
 
 if __name__ == '__main__':
     main()
